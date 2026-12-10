@@ -1,0 +1,23 @@
+name: Build APK 2
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          if [ -n "$JAVA_HOME_17_X64" ]; then
+            export JAVA_HOME=$JAVA_HOME_17_X64
+            export PATH=$JAVA_HOME/bin:$PATH
+          fi
+          unzip -q JuccyAssistant.zip
+          wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q gradle-8.7-bin.zip
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          cd JuccyAssistant
+          ../gradle-8.7/bin/gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Juccy-APK
+          path: JuccyAssistant/app/build/outputs/apk/debug/app-debug.apk
